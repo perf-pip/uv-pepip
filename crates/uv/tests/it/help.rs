@@ -31,6 +31,7 @@ fn help() {
       tool                       Run and install commands provided by Python packages
       python                     Manage Python versions and installations
       pip                        Manage Python packages with a pip-compatible interface
+      pepip                      Install packages through a pepip-style shared package store
       venv                       Create a virtual environment
       build                      Build Python packages into source distributions and wheels
       publish                    Upload distributions to an index
@@ -113,6 +114,7 @@ fn help_flag() {
       tool     Run and install commands provided by Python packages
       python   Manage Python versions and installations
       pip      Manage Python packages with a pip-compatible interface
+      pepip    Install packages through a pepip-style shared package store
       venv     Create a virtual environment
       build    Build Python packages into source distributions and wheels
       publish  Upload distributions to an index
@@ -194,6 +196,7 @@ fn help_short_flag() {
       tool     Run and install commands provided by Python packages
       python   Manage Python versions and installations
       pip      Manage Python packages with a pip-compatible interface
+      pepip    Install packages through a pepip-style shared package store
       venv     Create a virtual environment
       build    Build Python packages into source distributions and wheels
       publish  Upload distributions to an index
@@ -915,6 +918,7 @@ fn help_unknown_subcommand() {
         tool
         python
         pip
+        pepip
         venv
         build
         publish
@@ -945,6 +949,7 @@ fn help_unknown_subcommand() {
         tool
         python
         pip
+        pepip
         venv
         build
         publish
@@ -1004,6 +1009,7 @@ fn help_with_global_option() {
       tool                       Run and install commands provided by Python packages
       python                     Manage Python versions and installations
       pip                        Manage Python packages with a pip-compatible interface
+      pepip                      Install packages through a pepip-style shared package store
       venv                       Create a virtual environment
       build                      Build Python packages into source distributions and wheels
       publish                    Upload distributions to an index
@@ -1127,6 +1133,7 @@ fn help_with_no_pager() {
       tool                       Run and install commands provided by Python packages
       python                     Manage Python versions and installations
       pip                        Manage Python packages with a pip-compatible interface
+      pepip                      Install packages through a pepip-style shared package store
       venv                       Create a virtual environment
       build                      Build Python packages into source distributions and wheels
       publish                    Upload distributions to an index

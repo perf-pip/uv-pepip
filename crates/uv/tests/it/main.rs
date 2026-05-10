@@ -61,6 +61,9 @@ mod lock_scenarios;
 mod network;
 
 #[cfg(all(feature = "test-python", feature = "test-pypi"))]
+mod pepip;
+
+#[cfg(all(feature = "test-python", feature = "test-pypi"))]
 mod pip_check;
 
 #[cfg(all(feature = "test-python", feature = "test-pypi"))]

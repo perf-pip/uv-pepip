@@ -29,9 +29,9 @@ use uv_cache_info::Timestamp;
 use uv_cli::SelfUpdateArgs;
 use uv_cli::{
     AuthCommand, AuthHelperCommand, AuthNamespace, BuildBackendCommand, CacheCommand,
-    CacheNamespace, Cli, Commands, PipCommand, PipNamespace, ProjectCommand, PythonCommand,
-    PythonNamespace, SelfCommand, SelfNamespace, ToolCommand, ToolNamespace, TopLevelArgs,
-    WorkspaceCommand, WorkspaceNamespace, compat::CompatArgs,
+    CacheNamespace, Cli, Commands, PepipInstallArgs, PepipNamespace, PipCommand, PipNamespace,
+    ProjectCommand, PythonCommand, PythonNamespace, SelfCommand, SelfNamespace, ToolCommand,
+    ToolNamespace, TopLevelArgs, WorkspaceCommand, WorkspaceNamespace, compat::CompatArgs,
 };
 use uv_client::BaseClientBuilder;
 use uv_configuration::min_stack_size;
@@ -66,6 +66,19 @@ mod install_source;
 pub(crate) mod logging;
 pub(crate) mod printer;
 pub(crate) mod settings;
+
+fn clap_error_to_exit_status(err: clap::Error) -> Result<ExitStatus> {
+    let exit_code = err.exit_code();
+    err.print()?;
+
+    if exit_code == 0 {
+        Ok(ExitStatus::Success)
+    } else if let Ok(exit_code) = u8::try_from(exit_code) {
+        Ok(ExitStatus::External(exit_code))
+    } else {
+        Ok(ExitStatus::Failure)
+    }
+}
 
 #[instrument(skip_all)]
 async fn run(cli: Cli) -> Result<ExitStatus> {
@@ -518,6 +531,23 @@ async fn run(cli: Cli) -> Result<ExitStatus> {
     .no_proxy(globals.network_settings.no_proxy.clone());
 
     match *cli.command {
+        Commands::Pepip(PepipNamespace { args }) => {
+            if args.is_empty() {
+                return commands::help(&["pepip".to_string()], printer, false);
+            }
+
+            if args.first().and_then(|arg| arg.to_str()) == Some("install") {
+                let parse_args = std::iter::once(OsString::from("uv pepip install"))
+                    .chain(args.into_iter().skip(1));
+                let args = match PepipInstallArgs::try_parse_from(parse_args) {
+                    Ok(args) => args,
+                    Err(err) => return clap_error_to_exit_status(err),
+                };
+                commands::pepip_install(args, &cache, printer).await
+            } else {
+                commands::pepip_passthrough(args, &cache).await
+            }
+        }
         Commands::Auth(AuthNamespace {
             command: AuthCommand::Login(args),
         }) => {

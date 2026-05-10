@@ -1335,6 +1335,14 @@ impl TestContext {
         command
     }
 
+    /// Create a `pepip` command with options shared across scenarios.
+    pub fn pepip(&self) -> Command {
+        let mut command = self.new_command();
+        command.arg("pepip");
+        self.add_shared_options(&mut command, true);
+        command
+    }
+
     /// Create a `pip uninstall` command with options shared across scenarios.
     pub fn pip_uninstall(&self) -> Command {
         let mut command = self.new_command();

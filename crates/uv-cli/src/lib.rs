@@ -484,6 +484,12 @@ pub enum Commands {
         after_long_help = ""
     )]
     Pip(PipNamespace),
+    /// Install packages through a pepip-style shared package store.
+    #[command(
+        after_help = "Use `uv help pepip` for more details.",
+        after_long_help = ""
+    )]
+    Pepip(PepipNamespace),
     /// Create a virtual environment.
     ///
     /// By default, creates a virtual environment named `.venv` in the working
@@ -955,6 +961,46 @@ pub struct SizeArgs {
 pub struct PipNamespace {
     #[command(subcommand)]
     pub command: PipCommand,
+}
+
+#[derive(Args)]
+pub struct PepipNamespace {
+    /// Arguments to pass to pepip. `install` is handled by uv; all other invocations are forwarded
+    /// to uv unchanged.
+    #[arg(
+        value_name = "ARGS",
+        trailing_var_arg = true,
+        allow_hyphen_values = true,
+        value_hint = ValueHint::Other
+    )]
+    pub args: Vec<OsString>,
+}
+
+#[derive(Parser, Debug)]
+#[command(
+    name = "uv pepip install",
+    about = "Install packages into a pepip-style shared package store.",
+    group = clap::ArgGroup::new("sources").required(true).multiple(true),
+)]
+pub struct PepipInstallArgs {
+    /// Package specifiers to install.
+    #[arg(group = "sources", value_hint = ValueHint::Other)]
+    pub package: Vec<String>,
+
+    /// Install packages listed in the given requirements file.
+    #[arg(
+        long,
+        short,
+        alias = "requirement",
+        group = "sources",
+        value_parser = parse_file_path,
+        value_hint = ValueHint::FilePath
+    )]
+    pub requirements: Option<PathBuf>,
+
+    /// Path to the project-local virtual environment.
+    #[arg(long, default_value = ".venv", value_hint = ValueHint::DirPath)]
+    pub venv: PathBuf,
 }
 
 #[derive(Subcommand)]
