@@ -501,7 +501,7 @@ async fn run(cli: Cli) -> Result<ExitStatus> {
     if cache_settings.no_cache {
         debug!("Disabling the uv cache due to `--no-cache`");
     }
-    let cache = Cache::from_settings(cache_settings.no_cache, cache_settings.cache_dir)?;
+    let cache = Cache::from_settings(cache_settings.no_cache, cache_settings.cache_dir.clone())?;
 
     // Configure the global network settings.
     let client_builder = BaseClientBuilder::new(
@@ -595,6 +595,52 @@ async fn run(cli: Cli) -> Result<ExitStatus> {
             printer,
             args.no_pager,
         ),
+        Commands::Pepip(args) => {
+            let current_exe = std::env::current_exe()
+                .map_err(|err| anyhow!("Failed to determine path to uv executable: {err}"))?;
+            let mut command = tokio::process::Command::new(current_exe);
+            for _ in 0..globals.quiet {
+                command.arg("-q");
+            }
+            for _ in 0..globals.verbose {
+                command.arg("-v");
+            }
+            if cache_settings.no_cache {
+                command.arg("--no-cache");
+            }
+            if let Some(cache_dir) = &cache_settings.cache_dir {
+                command.arg("--cache-dir").arg(cache_dir);
+            }
+            if globals.network_settings.connectivity.is_offline() {
+                command.arg("--offline");
+            }
+            if globals.no_progress {
+                command.arg("--no-progress");
+            }
+            if globals.network_settings.system_certs {
+                command.arg("--system-certs");
+            }
+            if let Some(config_file) = cli.top_level.config_file.as_ref() {
+                command.arg("--config-file").arg(config_file);
+            }
+            if cli.top_level.no_config {
+                command.arg("--no-config");
+            }
+            command
+                .arg("tool")
+                .arg("run")
+                .arg("--from")
+                .arg("pepip")
+                .arg("pepip");
+            if let Some(uv_cli::ExternalCommand::Cmd(args)) = args.command {
+                command.args(args);
+            }
+
+            let handle = command
+                .spawn()
+                .map_err(|err| anyhow!("Failed to spawn `uv tool run pepip`: {err}"))?;
+            crate::child::run_to_completion(handle).await
+        }
         Commands::Pip(PipNamespace {
             command: PipCommand::Compile(args),
         }) => {

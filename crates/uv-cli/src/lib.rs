@@ -484,6 +484,13 @@ pub enum Commands {
         after_long_help = ""
     )]
     Pip(PipNamespace),
+    /// Manage Python packages with pepip's shared package store.
+    #[command(
+        after_help = "Use `uv help pepip` for more details.",
+        after_long_help = "",
+        disable_help_flag = true
+    )]
+    Pepip(PepipArgs),
     /// Create a virtual environment.
     ///
     /// By default, creates a virtual environment named `.venv` in the working
@@ -955,6 +962,15 @@ pub struct SizeArgs {
 pub struct PipNamespace {
     #[command(subcommand)]
     pub command: PipCommand,
+}
+
+#[derive(Args)]
+pub struct PepipArgs {
+    /// The pepip command to run.
+    ///
+    /// WARNING: The documentation for [`Self::command`] is not included in help output
+    #[command(subcommand)]
+    pub command: Option<ExternalCommand>,
 }
 
 #[derive(Subcommand)]
